@@ -29,13 +29,35 @@
                         mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
+                        icm: {
+                            navy: '#1e3a7b',
+                            lime: '#8da71e',
+                        },
+                        indigo: {
+                            50: '#eef2f9',
+                            100: '#d8e2f3',
+                            200: '#b3c6e7',
+                            300: '#85a4d7',
+                            400: '#557ec4',
+                            500: '#2a4b8d',
+                            600: '#1e3a7b',
+                            700: '#193168',
+                            800: '#142754',
+                            900: '#0f1d40',
+                            950: '#0a142d',
+                        },
+                        violet: {
+                            600: '#1e3a7b',
+                            800: '#142754',
+                            900: '#0d1a38',
+                        },
                         brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#1e1b4b',
+                            50: '#eef2f9',
+                            100: '#d8e2f3',
+                            500: '#2a4b8d',
+                            600: '#1e3a7b',
+                            700: '#193168',
+                            900: '#0f1d40',
                         }
                     }
                 }
@@ -77,10 +99,10 @@
         .graph-grid {
             background-color: #ffffff;
             background-image:
-                linear-gradient(to right, rgba(99, 102, 241, 0.1) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(99, 102, 241, 0.1) 1px, transparent 1px),
-                linear-gradient(to right, rgba(99, 102, 241, 0.22) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(99, 102, 241, 0.22) 1px, transparent 1px);
+                linear-gradient(to right, rgba(30, 58, 123, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 58, 123, 0.08) 1px, transparent 1px),
+                linear-gradient(to right, rgba(30, 58, 123, 0.18) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 58, 123, 0.18) 1px, transparent 1px);
             background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
         }
 
@@ -117,19 +139,18 @@
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
 
     <!-- TOP NAVIGATION BAR -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-[#1e3a7b]/15 shadow-sm">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
 
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3">
-                <div
-                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 font-bold text-lg">
-                    <i class="fa-solid fa-square-root-variable"></i>
-                </div>
-                <div class="hidden sm:block">
-                    <h1 class="font-extrabold text-slate-900 text-base leading-tight tracking-tight">PSTC Math Showcase
-                    </h1>
-                    <p class="text-xs text-slate-500 font-medium">Parent • Student • Teacher Conference</p>
+            <!-- Brand Logo: ICM + Cambridge -->
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="assets/icm-cambridge-logo.png"
+                    alt="ICM Insan Cendekia Madani | Cambridge Assessment International Education"
+                    class="h-8 sm:h-10 w-auto object-contain shrink-0">
+                <div class="hidden xl:block h-7 w-px bg-slate-200 shrink-0"></div>
+                <div class="hidden xl:block truncate">
+                    <h1 class="font-extrabold text-[#1e3a7b] text-sm leading-tight tracking-tight">PSTC Math Showcase</h1>
+                    <p class="text-[11px] text-slate-500 font-medium">Parent • Student • Teacher Conference</p>
                 </div>
             </div>
 
@@ -206,7 +227,7 @@
         <section id="slide-1" class="slide-container active">
             <!-- Hero Banner -->
             <div
-                class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-violet-900 text-white p-6 sm:p-10 shadow-xl mb-8">
+                class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-violet-900 text-white p-6 sm:p-10 shadow-xl mb-8 border-b-4 border-[#8da71e]">
                 <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none">
                 </div>
                 <div
@@ -217,11 +238,11 @@
                 <div class="relative z-10 max-w-3xl">
                     <div
                         class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-indigo-100 text-xs font-bold uppercase tracking-wider mb-4 border border-white/15">
-                        <i class="fa-solid fa-sparkles text-amber-300"></i>
+                        <i class="fa-solid fa-sparkles text-[#b6cf3b]"></i>
                         Parent • Student • Teacher Conference
                     </div>
                     <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-3">
-                        Welcome to PSTC <span class="text-amber-300">Mathematics</span>
+                        Welcome to PSTC <span class="text-[#b6cf3b]">Mathematics</span>
                     </h2>
                     <p class="text-indigo-100 text-base sm:text-lg leading-relaxed max-w-2xl">
                         Celebrating mathematical thinking, problem-solving confidence, and learning growth. Please
@@ -1642,7 +1663,7 @@
                     title,
                     text,
                     confirmButtonText: "Let's Try Again!",
-                    confirmButtonColor: '#4f46e5',
+                    confirmButtonColor: '#1e3a7b',
                     customClass: {
                         popup: 'rounded-3xl',
                         confirmButton: 'rounded-xl font-bold px-6 py-2.5'
