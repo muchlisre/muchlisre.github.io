@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PSTC Mathematics Presentation Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        /* Smooth slide transitions */
+        .slide-container {
+            display: none;
+            animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .slide-container.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Graph paper grid pattern for whiteboard canvas */
+        .graph-grid {
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(to right, rgba(99, 102, 241, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.1) 1px, transparent 1px),
+                linear-gradient(to right, rgba(99, 102, 241, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.22) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+        }
+
+        .plain-board {
+            background-color: #ffffff;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        canvas {
+            touch-action: none;
+            /* Prevent scrolling while drawing on iPad/touchscreen */
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 font-bold text-lg">
+                    <i class="fa-solid fa-square-root-variable"></i>
+                </div>
+                <div class="hidden sm:block">
+                    <h1 class="font-extrabold text-slate-900 text-base leading-tight tracking-tight">PSTC Math Showcase
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">Parent • Student • Teacher Conference</p>
+                </div>
+            </div>
+
+            <!-- Slide Progress Pills -->
+            <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80"
+                aria-label="Presentation Slides">
+                <button onclick="goToSlide(1)" id="nav-slide-1"
+                    class="slide-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm">
+                    <span
+                        class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-bold">1</span>
+                    <span class="hidden md:inline">Welcome</span>
+                </button>
+                <button onclick="goToSlide(2)" id="nav-slide-2"
+                    class="slide-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <span
+                        class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold">2</span>
+                    <span class="hidden md:inline">Challenge</span>
+                </button>
+                <button onclick="goToSlide(3)" id="nav-slide-3"
+                    class="slide-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                    <span
+                        class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold">3</span>
+                    <span class="hidden md:inline">Progress</span>
+                </button>
+            </nav>
+
+            <!-- Right Controls: Selected Student, Live Sync, Fullscreen -->
+            <div class="flex items-center gap-2">
+                <!-- Active Student Badge -->
+                <div id="header-student-badge" onclick="goToSlide(1)"
+                    class="cursor-pointer hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold hover:bg-indigo-100 transition">
+                    <i class="fa-solid fa-user-graduate text-indigo-600"></i>
+                    <span id="header-student-name">Select Student</span>
+                </div>
+
+                <!-- Sync Status Pill -->
+                <button onclick="fetchLiveData(true)" id="sync-status-btn" title="Click to Sync Now"
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="sync-text" class="hidden sm:inline">Live Sync</span>
+                    <i id="sync-icon" class="fa-solid fa-rotate text-xs"></i>
+                </button>
+
+                <!-- Webhook / API Settings Button -->
+                <button onclick="toggleModal('settings-modal', true)" title="Data Source & Webhook Settings"
+                    class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+
+                <!-- Fullscreen Toggle -->
+                <button onclick="toggleFullScreen()" title="Toggle Fullscreen"
+                    class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div
+            class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span id="toast-message">Data updated from Google Sheets!</span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 1: WELCOME TO PSTC MATH SUBJECT & CHOOSE STUDENT    -->
+        <!-- ========================================================= -->
+        <section id="slide-1" class="slide-container active">
+            <!-- Hero Banner -->
+            <div
+                class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-violet-900 text-white p-6 sm:p-10 shadow-xl mb-8">
+                <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none">
+                </div>
+                <div
+                    class="absolute right-10 bottom-4 text-white/10 text-8xl font-mono font-bold select-none pointer-events-none hidden md:block">
+                    ∑ π √x²
+                </div>
+
+                <div class="relative z-10 max-w-3xl">
+                    <div
+                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-indigo-100 text-xs font-bold uppercase tracking-wider mb-4 border border-white/15">
+                        <i class="fa-solid fa-sparkles text-amber-300"></i>
+                        Parent • Student • Teacher Conference
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-3">
+                        Welcome to PSTC <span class="text-amber-300">Mathematics</span>
+                    </h2>
+                    <p class="text-indigo-100 text-base sm:text-lg leading-relaxed max-w-2xl">
+                        Celebrating mathematical thinking, problem-solving confidence, and learning growth. Please
+                        select a student below to begin their conference showcase.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Selected Student Spotlight + Search/Filter -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left Column: Student List & Filter (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Choose Student</h3>
+                            <p class="text-xs text-slate-500">Click on a student card to select them for the
+                                presentation</p>
+                        </div>
+
+                        <!-- Search & Grade Filter -->
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 sm:w-48">
+                                <i
+                                    class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="student-search" oninput="renderStudentList()"
+                                    placeholder="Search name..."
+                                    class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition">
+                            </div>
+                            <select id="grade-filter" onchange="renderStudentList()"
+                                class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="ALL">All Grades</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Student Cards Grid -->
+                    <div id="student-grid"
+                        class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Selected Student Preview & Start CTA (5 cols) -->
+                <div
+                    class="lg:col-span-5 bg-white rounded-3xl border-2 border-indigo-100 shadow-lg shadow-indigo-100/50 p-6 sm:p-8 sticky top-24">
+                    <div class="flex items-center justify-between mb-6">
+                        <span
+                            class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                            Ready to Present
+                        </span>
+                        <span id="preview-grade-badge"
+                            class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                            Grade 9A
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-4 mb-6">
+                        <div id="preview-avatar"
+                            class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">
+                            AS
+                        </div>
+                        <div>
+                            <h4 id="preview-full-name"
+                                class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                                Ahmad Syahputra
+                            </h4>
+                            <p class="text-sm text-slate-500 font-medium">
+                                Nickname: <span id="preview-call-name" class="text-slate-800 font-bold">Ahmad</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 bg-slate-50 rounded-2xl p-4 border border-slate-200/70 mb-6">
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase">Mastered Topic (Slide 2)</p>
+                                <p id="preview-master-topic" class="text-sm font-bold text-slate-800">Algebraic
+                                    Fractions</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase">Growth Focus (Slide 3)</p>
+                                <p id="preview-unmaster-topic" class="text-sm font-bold text-slate-800">Indices</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="goToSlide(2)"
+                        class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-3">
+                        <span>Start Conference Presentation</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 2: MASTER TOPIC & INTERACTIVE SOLVING SPACE         -->
+        <!-- ========================================================= -->
+        <section id="slide-2" class="slide-container">
+
+            <!-- Top Context Header -->
+            <div
+                class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span
+                            class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wide">
+                            <i class="fa-solid fa-award mr-1"></i> Mastered Topic
+                        </span>
+                        <span id="s2-student-chip"
+                            class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                            Student: Ahmad (9A)
+                        </span>
+                    </div>
+                    <h2 id="s2-master-topic-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        Algebraic Fractions
+                    </h2>
+                    <p id="s2-lo-description" class="text-sm text-slate-600 mt-1 max-w-3xl">
+                        <strong>Learning Objective:</strong> Students can simplify algebraic fractions and perform
+                        addition, subtraction, multiplication, and division involving algebraic fractions.
+                    </p>
+                </div>
+
+                <!-- Slide Navigation Controls -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="goToSlide(1)"
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Students</span>
+                    </button>
+                    <button onclick="goToSlide(3)"
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition flex items-center gap-2">
+                        <span>View Progress</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Split Workspace: Question Picker (Left) + Student Solving Board (Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- LEFT COLUMN: Question Selection & Prompt (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col gap-5">
+
+                    <!-- Difficulty Level Selector -->
+                    <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+                            1. Choose Challenge Level
+                        </label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button onclick="selectDifficulty('basic')" id="btn-diff-basic"
+                                class="diff-btn p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-left transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-extrabold uppercase">Basic</span>
+                                    <i class="fa-solid fa-seedling text-emerald-600"></i>
+                                </div>
+                                <p class="text-[11px] text-slate-600 font-medium">Foundational</p>
+                            </button>
+
+                            <button onclick="selectDifficulty('medium')" id="btn-diff-medium"
+                                class="diff-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 text-left transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-extrabold uppercase">Medium</span>
+                                    <i class="fa-solid fa-layer-group text-amber-500"></i>
+                                </div>
+                                <p class="text-[11px] text-slate-500 font-medium">Application</p>
+                            </button>
+
+                            <button onclick="selectDifficulty('hots')" id="btn-diff-hots"
+                                class="diff-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 text-left transition">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-extrabold uppercase">HOTS</span>
+                                    <i class="fa-solid fa-brain text-rose-500"></i>
+                                </div>
+                                <p class="text-[11px] text-slate-500 font-medium">Higher-Order</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Selected Problem Display Card -->
+                    <div
+                        class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-7 shadow-lg flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span id="s2-question-badge"
+                                    class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold uppercase tracking-wider">
+                                    Basic Question
+                                </span>
+                                <button onclick="speakQuestion()" title="Read Problem Aloud"
+                                    class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+                                    <i class="fa-solid fa-volume-high text-xs"></i>
+                                </button>
+                            </div>
+
+                            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 mb-5">
+                                <p id="s2-question-text"
+                                    class="text-xl sm:text-2xl font-bold leading-relaxed tracking-wide font-mono text-white">
+                                    Simplify: (6x²y) / (3xy²)
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-400/15 border border-amber-300/30 rounded-2xl p-4 flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-extrabold text-lg shrink-0">
+                                <i class="fa-solid fa-pen-nib"></i>
+                            </div>
+                            <p class="text-sm text-amber-100 font-medium">
+                                Your turn, <strong id="s2-prompt-callname"
+                                    class="text-white underline decoration-amber-300">Ahmad</strong>! Explain your
+                                reasoning and solve the problem in the workspace.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Student Interactive Scratchpad / Whiteboard (7 cols) -->
+                <div
+                    class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col">
+
+                    <!-- Workspace Mode & Toolbar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-4">
+                        <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+                            <button onclick="switchWorkMode('draw')" id="mode-draw-btn"
+                                class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-paintbrush"></i> Whiteboard
+                            </button>
+                            <button onclick="switchWorkMode('type')" id="mode-type-btn"
+                                class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-keyboard"></i> Type Steps
+                            </button>
+                        </div>
+
+                        <!-- Whiteboard Tools (Visible when Draw Mode active) -->
+                        <div id="draw-toolbar" class="flex flex-wrap items-center gap-2">
+                            <!-- Pen Colors -->
+                            <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-xl">
+                                <button onclick="setPenColor('#0f172a', this)"
+                                    class="color-dot w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-indigo-500"
+                                    title="Black Ink"></button>
+                                <button onclick="setPenColor('#2563eb', this)"
+                                    class="color-dot w-5 h-5 rounded-full bg-blue-600" title="Blue Ink"></button>
+                                <button onclick="setPenColor('#dc2626', this)"
+                                    class="color-dot w-5 h-5 rounded-full bg-red-600" title="Red Ink"></button>
+                                <button onclick="setPenColor('#059669', this)"
+                                    class="color-dot w-5 h-5 rounded-full bg-emerald-600" title="Green Ink"></button>
+                            </div>
+
+                            <!-- Eraser & Grid & Clear -->
+                            <button onclick="setEraser(this)" id="btn-eraser"
+                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                                title="Eraser">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                            <button onclick="toggleCanvasGrid()" id="btn-grid"
+                                class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-700 transition"
+                                title="Toggle Math Grid">
+                                <i class="fa-solid fa-border-all"></i>
+                            </button>
+                            <button onclick="undoCanvas()"
+                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                                title="Undo Stroke">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                            <button onclick="clearCanvas()"
+                                class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MODE A: HTML5 DRAWING CANVAS -->
+                    <div id="workspace-draw" class="flex-1 flex flex-col">
+                        <div id="canvas-wrapper"
+                            class="relative w-full h-[320px] sm:h-[360px] rounded-2xl border-2 border-dashed border-slate-300 overflow-hidden graph-grid">
+                            <canvas id="math-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+                            <span
+                                class="absolute bottom-2.5 right-3 text-[11px] font-medium text-slate-400 pointer-events-none select-none">
+                                Use mouse, stylus, or finger to write steps
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- MODE B: TYPED MATH STEPS -->
+                    <div id="workspace-type" class="hidden flex-1 flex-col gap-3">
+                        <!-- Quick Math Symbol Keypad -->
+                        <div
+                            class="flex flex-wrap items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <span class="text-[11px] font-bold text-slate-400 px-1.5">Symbols:</span>
+                            <button onclick="insertMathSymbol('×')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">×</button>
+                            <button onclick="insertMathSymbol('÷')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">÷</button>
+                            <button onclick="insertMathSymbol('²')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">²</button>
+                            <button onclick="insertMathSymbol('³')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">³</button>
+                            <button onclick="insertMathSymbol('⁻¹')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">⁻¹</button>
+                            <button onclick="insertMathSymbol('√')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">√</button>
+                            <button onclick="insertMathSymbol('±')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">±</button>
+                            <button onclick="insertMathSymbol('≤')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">≤</button>
+                            <button onclick="insertMathSymbol('≥')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">≥</button>
+                            <button onclick="insertMathSymbol('π')"
+                                class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono text-sm font-bold hover:bg-indigo-50">π</button>
+                        </div>
+
+                        <textarea id="typed-steps-area" rows="9"
+                            placeholder="Step 1: Write down the given expression...&#10;Step 2: Simplify common factors...&#10;Step 3: Final simplified answer..."
+                            class="w-full flex-1 p-4 rounded-2xl border border-slate-300 font-mono text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50/50"></textarea>
+                    </div>
+
+                    <!-- Bottom Final Answer & Celebration Bar -->
+                    <div
+                        class="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div
+                            class="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:bg-white">
+                            <span class="text-xs font-extrabold uppercase text-slate-400">Final Answer:</span>
+                            <input type="text" id="student-final-answer" placeholder="e.g. 2x / y"
+                                class="w-full bg-transparent font-mono font-bold text-slate-900 text-base focus:outline-none">
+                        </div>
+
+                        <button onclick="celebrateSolution()"
+                            class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-emerald-200 transition flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Great Job! Complete</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 3: STUDENT PROGRESS (ATTITUDE, TESTS, SUGGESTION)   -->
+        <!-- ========================================================= -->
+        <section id="slide-3" class="slide-container">
+
+            <!-- Header Banner -->
+            <div
+                class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="s3-avatar"
+                        class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shadow">
+                        AS
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="s3-student-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Ahmad
+                                Syahputra</h2>
+                            <span id="s3-grade-badge"
+                                class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">Grade
+                                9A</span>
+                        </div>
+                        <p class="text-sm text-slate-500 font-medium mt-0.5">Comprehensive Mathematics Learning Progress
+                            Report</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="goToSlide(2)"
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Challenge</span>
+                    </button>
+                    <button onclick="finishConference()"
+                        class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Next Student</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3-Part Progress Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- 1. SIKAP BELAJAR (Learning Attitude) - Left 5 Cols -->
+                <div
+                    class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-5">
+                            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Sikap Belajar</h3>
+                                <p class="text-xs text-slate-500">Classroom Habits & Learning Attitude</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3.5" id="attitude-cards-container">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Topic Mastery Summary Mini-Box -->
+                    <div class="mt-6 pt-5 border-t border-slate-100 grid grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+                            <span class="text-[11px] font-extrabold uppercase text-emerald-700 block mb-1">
+                                <i class="fa-solid fa-circle-check mr-1"></i> Strength Topic
+                            </span>
+                            <p id="s3-master-topic" class="text-sm font-bold text-slate-900">Algebraic Fractions</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80">
+                            <span class="text-[11px] font-extrabold uppercase text-amber-700 block mb-1">
+                                <i class="fa-solid fa-bullseye mr-1"></i> Focus Topic
+                            </span>
+                            <p id="s3-unmaster-topic" class="text-sm font-bold text-slate-900">Indices</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. UNIT TEST, REMEDIAL & SUMMATIVE SCORES - Right 7 Cols -->
+                <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                                <i class="fa-solid fa-chart-column"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Assessment & Remedial Progress</h3>
+                                <p class="text-xs text-slate-500">Unit Tests (UT), Remedial Improvements & Summative
+                                    Scores</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                            KKM / Target: 75
+                        </span>
+                    </div>
+
+                    <!-- Unit Test 1 & Unit Test 2 Comparison Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5" id="ut-scores-container">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Summative / Additional Scores (SE, S, IS, IP) -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+                            Semester & Additional Evaluations
+                        </p>
+                        <div id="other-scores-container" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. TEACHER'S NARRATIVE & SUGGESTION - Full Width 12 Cols -->
+                <div
+                    class="lg:col-span-12 bg-gradient-to-r from-indigo-50 via-white to-emerald-50 rounded-3xl border border-indigo-200/80 p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow">
+                                <i class="fa-solid fa-comment-dots"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">Teacher's Feedback & Learning
+                                    Suggestion</h3>
+                                <p class="text-xs text-slate-500">Personalized academic feedback and next steps for home
+                                    & class support</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-inner">
+                        <p id="s3-final-suggestion"
+                            class="text-base sm:text-lg text-slate-800 leading-relaxed font-medium">
+                            Ahmad demonstrates strong proficiency in simplifying algebraic fractions. However, he needs
+                            additional practice in applying negative and fractional laws of indices. Ahmad is encouraged
+                            to practice daily index-law exercises and review step-by-step worked examples before the
+                            next assessment.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- DATA SOURCE & WEBHOOK MODAL -->
+    <div id="settings-modal"
+        class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Live Spreadsheet & Webhook Connection</h3>
+                </div>
+                <button onclick="toggleModal('settings-modal', false)"
+                    class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1.5">Google Apps Script Web
+                        App URL</label>
+                    <input type="text" id="api-url-input"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Auto-Sync Real-Time Polling (15s)</p>
+                        <p class="text-xs text-slate-500">Automatically detects edits from Google Sheets or AppSheet</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="auto-sync-toggle" checked onchange="toggleAutoSync()"
+                            class="sr-only peer">
+                        <div
+                            class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600">
+                        </div>
+                    </label>
+                </div>
+
+                <div
+                    class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700 space-y-1">
+                    <p class="font-bold text-indigo-900"><i class="fa-solid fa-circle-info mr-1"></i> Connection Status:
+                    </p>
+                    <p id="modal-status-detail">Connected to Google Apps Script endpoint.</p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button onclick="toggleModal('settings-modal', false)"
+                    class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+                    Close
+                </button>
+                <button onclick="saveApiSettings()"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow">
+                    Save & Sync Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // CONFIGURATION & FALLBACK DATA (Matches exact LO & Comment sheet schema)
+        // =========================================================================
+        const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzH1vryBf5nSfSguzi4KOynKM9Ffhbbwc60lyn9BdfEzgpSpKhNIv6qn80WRFCFJfgv/exec';
+
+        let apiUrl = localStorage.getItem('pstc_api_url') || DEFAULT_APPS_SCRIPT_URL;
+        let autoSyncInterval = null;
+        let lastDataSignature = '';
+
+        // Rich fallback dataset matching your spreadsheet columns so the app works immediately
+        const FALLBACK_DATA = {
+            lo: [
+                {
+                    Topic: 'Algebra',
+                    Number: 1,
+                    Chapter: 'Algebra Fractions',
+                    LO: 'Students can simplify algebraic fractions and perform addition, subtraction, multiplication, and division involving algebraic fractions.',
+                    Suggestion: 'practice factoring numerators and denominators before simplifying algebraic fractions.',
+                    Basic_Question: 'Simplify completely: (12x²y) / (4xy²)',
+                    Medium_Question: 'Express as a single fraction in its simplest form: 3/(x + 2) + 2/(x - 1)',
+                    HOTS_Question: 'Simplify: (x² - 9)/(x² - x - 6) ÷ (x + 3)/(x² - 4)'
+                },
+                {
+                    Topic: 'Number & Algebra',
+                    Number: 2,
+                    Chapter: 'Indices',
+                    LO: 'Students can apply the laws of positive, zero, negative, and fractional indices to simplify algebraic expressions.',
+                    Suggestion: 'review the rules of negative and fractional exponents through daily 10-minute drills.',
+                    Basic_Question: 'Simplify and leave your answer in positive index form: (2a³b⁻²) × (3a⁻¹b⁴)',
+                    Medium_Question: 'Evaluate without a calculator: 27^(2/3) × 16^(-1/2)',
+                    HOTS_Question: 'Solve for x: 9^(x + 1) = 27^(2x - 1)'
+                },
+                {
+                    Topic: 'Geometry & Measurement',
+                    Number: 3,
+                    Chapter: 'Pythagoras Theorem',
+                    LO: 'Students can apply Pythagoras Theorem to find unknown sides in right-angled triangles and solve 2D/3D word problems.',
+                    Suggestion: 'sketch and label right-angled triangles clearly before setting up the equation a² + b² = c².',
+                    Basic_Question: 'A right-angled triangle has legs of length 6 cm and 8 cm. Find the length of the hypotenuse.',
+                    Medium_Question: 'A 13 m ladder leans against a vertical wall. The foot of the ladder is 5 m from the wall. How high up the wall does the ladder reach?',
+                    HOTS_Question: 'Find the length of the space diagonal of a rectangular box measuring 3 cm by 4 cm by 12 cm.'
+                },
+                {
+                    Topic: 'Algebra',
+                    Number: 4,
+                    Chapter: 'Linear Inequalities',
+                    LO: 'Students can solve linear inequalities in one variable and represent the solution set on a number line.',
+                    Suggestion: 'remember to reverse the inequality sign whenever multiplying or dividing both sides by a negative number.',
+                    Basic_Question: 'Solve the inequality: 3x - 5 < 10',
+                    Medium_Question: 'Solve the inequality and state the largest integer value of x: 4 - 2x ≥ 11',
+                    HOTS_Question: 'Find the range of values of x satisfying both 2x + 3 > 7 and 15 - 3x ≥ 3.'
+                }
+            ],
+            comment: [
+                {
+                    No: 1,
+                    Name: 'Ahmad Syahputra',
+                    Grade: '9A',
+                    Call_Name: 'Ahmad',
+                    Master_Topic: 'Algebraic Fractions',
+                    Unmaster_Topic: 'Indices',
+                    Final_Suggestion: 'Ahmad demonstrates strong proficiency in simplifying algebraic fractions. However, he needs additional practice in applying negative and fractional laws of indices. Ahmad is encouraged to review the rules of negative and fractional exponents through daily 10-minute drills.',
+                    Listen_Instructions: 'Always',
+                    Participate_Discussion: 'Often',
+                    Completing_Assignment: 'Always',
+                    UT_1: 86,
+                    Remedial_UT_1: '-',
+                    UT_2: 68,
+                    Remedial_UT_2: 80,
+                    SE: 84,
+                    S: '',
+                    IS: '',
+                    IP: ''
+                },
+                {
+                    No: 2,
+                    Name: 'Clarissa Putri Wijaya',
+                    Grade: '9A',
+                    Call_Name: 'Clarissa',
+                    Master_Topic: 'Pythagoras Theorem',
+                    Unmaster_Topic: 'Algebraic Fractions',
+                    Final_Suggestion: 'Clarissa excels in applying Pythagoras Theorem to solve geometric problems. However, she needs further practice in finding common denominators for algebraic fractions. Clarissa is encouraged to practice factoring numerators and denominators before simplifying algebraic fractions.',
+                    Listen_Instructions: 'Always',
+                    Participate_Discussion: 'Always',
+                    Completing_Assignment: 'Always',
+                    UT_1: 92,
+                    Remedial_UT_1: '-',
+                    UT_2: 72,
+                    Remedial_UT_2: 82,
+                    SE: 88,
+                    S: '',
+                    IS: '',
+                    IP: ''
+                },
+                {
+                    No: 3,
+                    Name: 'Darren Pratama',
+                    Grade: '9B',
+                    Call_Name: 'Darren',
+                    Master_Topic: 'Indices',
+                    Unmaster_Topic: 'Linear Inequalities',
+                    Final_Suggestion: 'Darren shows solid mastery in applying the laws of indices. However, he occasionally forgets to flip the inequality sign when dividing by a negative coefficient. Darren is encouraged to remember to reverse the inequality sign whenever multiplying or dividing both sides by a negative number.',
+                    Listen_Instructions: 'Often',
+                    Participate_Discussion: 'Often',
+                    Completing_Assignment: 'Sometimes',
+                    UT_1: 64,
+                    Remedial_UT_1: 78,
+                    UT_2: 85,
+                    Remedial_UT_2: '-',
+                    SE: 81,
+                    S: '',
+                    IS: '',
+                    IP: ''
+                }
+            ]
+        };
+
+        // Application State
+        let appData = {
+            lo: [...FALLBACK_DATA.lo],
+            comment: [...FALLBACK_DATA.comment]
+        };
+        let currentSlide = 1;
+        let selectedStudentIndex = 0;
+        let selectedDifficulty = 'basic';
+        let workMode = 'draw';
+
+        // Canvas State
+        let canvas, ctx;
+        let isDrawing = false;
+        let penColor = '#0f172a';
+        let penWidth = 3;
+        let isEraser = false;
+        let showGrid = true;
+        let strokeHistory = [];
+
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('api-url-input').value = apiUrl;
+            initCanvas();
+            populateGradeFilter();
+            renderStudentList();
+            selectStudent(0);
+
+            // Fetch live spreadsheet data immediately
+            fetchLiveData(false);
+
+            // Enable real-time polling every 15 seconds
+            startAutoSync();
+
+            // Keyboard navigation (Left/Right arrows when not typing in input/textarea)
+            document.addEventListener('keydown', (e) => {
+                const tag = document.activeElement.tagName.toLowerCase();
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+                if (e.key === 'ArrowRight' && currentSlide < 3) goToSlide(currentSlide + 1);
+                if (e.key === 'ArrowLeft' && currentSlide > 1) goToSlide(currentSlide - 1);
+            });
+        });
+
+        // =========================================================================
+        // LIVE DATA SYNC (GOOGLE APPS SCRIPT / APPSHEET WEBHOOK)
+        // =========================================================================
+        async function fetchLiveData(manualTrigger = false) {
+            const syncIcon = document.getElementById('sync-icon');
+            const syncText = document.getElementById('sync-text');
+            const syncBtn = document.getElementById('sync-status-btn');
+            const syncDot = document.getElementById('sync-dot');
+
+            syncIcon.classList.add('fa-spin');
+
+            try {
+                // Append timestamp cache-buster so browser never returns stale data
+                const fetchUrl = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+                const response = await fetch(fetchUrl, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const json = await response.json();
+
+                // Normalize flexible JSON payload shapes from Apps Script
+                const parsed = normalizeSheetPayload(json);
+
+                if (parsed.comment && parsed.comment.length > 0) {
+                    const newSignature = JSON.stringify(parsed);
+                    const hasChanged = newSignature !== lastDataSignature;
+
+                    appData = parsed;
+                    lastDataSignature = newSignature;
+
+                    // Update UI status to Live Connected
+                    syncBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100';
+                    syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    syncText.textContent = `Live (${timeStr})`;
+                    document.getElementById('modal-status-detail').textContent = `Live connected! Loaded ${appData.comment.length} students and ${appData.lo.length} LO chapters at ${timeStr}.`;
+
+                    if (hasChanged || manualTrigger) {
+                        populateGradeFilter();
+                        renderStudentList();
+                        // Keep current student selected safely
+                        if (selectedStudentIndex >= appData.comment.length) selectedStudentIndex = 0;
+                        selectStudent(selectedStudentIndex);
+
+                        if (hasChanged && lastDataSignature !== '') {
+                            showToast('Spreadsheet updated! Dashboard synced automatically.', 'success');
+                        } else if (manualTrigger) {
+                            showToast('Data is up to date with Google Sheets.', 'success');
+                        }
+                    }
+                } else {
+                    throw new Error('Empty student list returned from endpoint');
+                }
+            } catch (err) {
+                console.warn('Live fetch notice (using built-in dataset):', err.message);
+                syncBtn.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100';
+                syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                syncText.textContent = 'Demo / Local';
+                document.getElementById('modal-status-detail').textContent = `Using built-in sheet data (${err.message}). Redeploy Apps Script doGet() with JSON output for live sync.`;
+
+                if (manualTrigger) {
+                    showToast('Using local data. Check Apps Script doGet() deployment.', 'warning');
+                }
+            } finally {
+                syncIcon.classList.remove('fa-spin');
+            }
+        }
+
+        /**
+         * Normalizes JSON returned by Google Apps Script regardless of key casing
+         */
+        function normalizeSheetPayload(json) {
+            let loList = json.lo || json.LO || json.topics || json.Topics || [];
+            let commentList = json.comment || json.Comment || json.students || json.Students || (Array.isArray(json) ? json : []);
+
+            // Filter out completely blank rows
+            commentList = commentList.filter(row => row && (row.Name || row.name));
+            loList = loList.filter(row => row && (row.Chapter || row.chapter));
+
+            return {
+                lo: loList.length > 0 ? loList : FALLBACK_DATA.lo,
+                comment: commentList
+            };
+        }
+
+        function startAutoSync() {
+            if (autoSyncInterval) clearInterval(autoSyncInterval);
+            autoSyncInterval = setInterval(() => {
+                if (document.getElementById('auto-sync-toggle').checked) {
+                    fetchLiveData(false);
+                }
+            }, 15000);
+        }
+
+        function toggleAutoSync() {
+            const enabled = document.getElementById('auto-sync-toggle').checked;
+            if (enabled) {
+                startAutoSync();
+                showToast('Auto-sync enabled (every 15 seconds)', 'success');
+            } else {
+                clearInterval(autoSyncInterval);
+                showToast('Auto-sync paused', 'warning');
+            }
+        }
+
+        function saveApiSettings() {
+            const val = document.getElementById('api-url-input').value.trim();
+            if (val) {
+                apiUrl = val;
+                localStorage.setItem('pstc_api_url', apiUrl);
+            }
+            toggleModal('settings-modal', false);
+            fetchLiveData(true);
+        }
+
+        // =========================================================================
+        // SLIDE NAVIGATION
+        // =========================================================================
+        function goToSlide(slideNum) {
+            currentSlide = slideNum;
+
+            // Update slide visibility
+            document.querySelectorAll('.slide-container').forEach(el => el.classList.remove('active'));
+            document.getElementById(`slide-${slideNum}`).classList.add('active');
+
+            // Update top nav pills
+            [1, 2, 3].forEach(num => {
+                const pill = document.getElementById(`nav-slide-${num}`);
+                const badge = pill.querySelector('span:first-child');
+                if (num === slideNum) {
+                    pill.className = 'slide-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm';
+                    badge.className = 'w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-bold';
+                } else {
+                    pill.className = 'slide-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                    badge.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold';
+                }
+            });
+
+            // Resize canvas cleanly when Slide 2 becomes visible
+            if (slideNum === 2) {
+                setTimeout(resizeCanvas, 50);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // SLIDE 1: STUDENT SELECTION & FILTERING
+        // =========================================================================
+        function populateGradeFilter() {
+            const select = document.getElementById('grade-filter');
+            const currentVal = select.value;
+            const grades = [...new Set(appData.comment.map(s => String(s.Grade || '').trim()).filter(Boolean))].sort();
+
+            select.innerHTML = '<option value="ALL">All Grades</option>';
+            grades.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g;
+                opt.textContent = `Grade ${g}`;
+                select.appendChild(opt);
+            });
+
+            if (grades.includes(currentVal)) select.value = currentVal;
+        }
+
+        function renderStudentList() {
+            const grid = document.getElementById('student-grid');
+            const query = document.getElementById('student-search').value.toLowerCase().trim();
+            const gradeFilter = document.getElementById('grade-filter').value;
+
+            grid.innerHTML = '';
+
+            appData.comment.forEach((student, idx) => {
+                const name = String(student.Name || '');
+                const callName = String(student.Call_Name || '');
+                const grade = String(student.Grade || '');
+
+                const matchesQuery = name.toLowerCase().includes(query) || callName.toLowerCase().includes(query);
+                const matchesGrade = gradeFilter === 'ALL' || grade === gradeFilter;
+
+                if (!matchesQuery || !matchesGrade) return;
+
+                const isSelected = idx === selectedStudentIndex;
+                const initials = getInitials(name);
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => selectStudent(idx);
+                card.className = `text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${isSelected
+                        ? 'border-indigo-600 bg-indigo-50/70 shadow-sm'
+                        : 'border-slate-200/80 bg-white hover:border-indigo-300 hover:bg-slate-50'
+                    }`;
+
+                card.innerHTML = `
+          <div class="w-11 h-11 rounded-xl ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'} font-extrabold text-sm flex items-center justify-center shrink-0">
+            ${initials}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold text-slate-900 text-sm truncate">${escapeHtml(name)}</p>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isSelected ? 'bg-indigo-200/70 text-indigo-800' : 'bg-slate-100 text-slate-600'} shrink-0">
+                ${escapeHtml(grade)}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 truncate mt-0.5">
+              Master: <span class="font-semibold text-emerald-700">${escapeHtml(student.Master_Topic || '-')}</span>
+            </p>
+          </div>
+        `;
+
+                grid.appendChild(card);
+            });
+
+            if (grid.children.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-8 text-sm text-slate-400">No students match your search filter.</div>`;
+            }
+        }
+
+        function selectStudent(idx) {
+            selectedStudentIndex = idx;
+            const student = appData.comment[idx];
+            if (!student) return;
+
+            const fullName = String(student.Name || 'Student');
+            const callName = String(student.Call_Name || fullName.split(' ')[0]);
+            const grade = String(student.Grade || '-');
+            const masterTopic = String(student.Master_Topic || 'General Math');
+            const unmasterTopic = String(student.Unmaster_Topic || '-');
+            const initials = getInitials(fullName);
+
+            // Update Header Badge
+            document.getElementById('header-student-name').textContent = `${callName} (${grade})`;
+
+            // Update Slide 1 Preview Card
+            document.getElementById('preview-avatar').textContent = initials;
+            document.getElementById('preview-full-name').textContent = fullName;
+            document.getElementById('preview-call-name').textContent = callName;
+            document.getElementById('preview-grade-badge').textContent = `Grade ${grade}`;
+            document.getElementById('preview-master-topic').textContent = masterTopic;
+            document.getElementById('preview-unmaster-topic').textContent = unmasterTopic;
+
+            // Update Slide 2 & Slide 3 content
+            populateSlide2(student);
+            populateSlide3(student);
+
+            // Re-render list highlight
+            renderStudentList();
+        }
+
+        // =========================================================================
+        // SLIDE 2: MASTER TOPIC & QUESTIONS
+        // =========================================================================
+        function findLoByChapter(topicName) {
+            if (!topicName) return null;
+            const target = topicName.toLowerCase().trim();
+
+            let match = appData.lo.find(item => String(item.Chapter || '').toLowerCase().trim() === target);
+            if (match) return match;
+
+            // Handle spelling variation: "Algebraic Fractions" vs "Algebra Fractions"
+            if (target === 'algebraic fractions') {
+                match = appData.lo.find(item => String(item.Chapter || '').toLowerCase().trim() === 'algebra fractions');
+            } else if (target === 'algebra fractions') {
+                match = appData.lo.find(item => String(item.Chapter || '').toLowerCase().trim() === 'algebraic fractions');
+            }
+
+            // Partial match fallback
+            if (!match) {
+                match = appData.lo.find(item => String(item.Chapter || '').toLowerCase().includes(target));
+            }
+            return match || appData.lo[0];
+        }
+
+        function populateSlide2(student) {
+            const callName = String(student.Call_Name || student.Name || 'Student');
+            const grade = String(student.Grade || '');
+            const masterTopic = String(student.Master_Topic || '');
+            const loItem = findLoByChapter(masterTopic);
+
+            document.getElementById('s2-student-chip').textContent = `Student: ${callName} (${grade})`;
+            document.getElementById('s2-master-topic-title').textContent = masterTopic || (loItem ? loItem.Chapter : 'Master Topic');
+            document.getElementById('s2-prompt-callname').textContent = callName;
+
+            const loText = loItem && loItem.LO ? loItem.LO : 'Demonstrate problem-solving mastery in this topic.';
+            document.getElementById('s2-lo-description').innerHTML = `<strong>Learning Objective:</strong> ${escapeHtml(loText)}`;
+
+            // Render current difficulty question
+            selectDifficulty(selectedDifficulty);
+        }
+
+        function selectDifficulty(level) {
+            selectedDifficulty = level;
+            const student = appData.comment[selectedStudentIndex];
+            const loItem = findLoByChapter(student ? student.Master_Topic : '');
+
+            // Update button styles
+            ['basic', 'medium', 'hots'].forEach(lvl => {
+                const btn = document.getElementById(`btn-diff-${lvl}`);
+                if (lvl === level) {
+                    btn.className = 'diff-btn p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 text-left transition shadow-sm';
+                } else {
+                    btn.className = 'diff-btn p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-slate-700 text-left transition';
+                }
+            });
+
+            const badgeMap = {
+                basic: 'Basic Question • Foundational',
+                medium: 'Medium Question • Application',
+                hots: 'HOTS Question • Higher-Order Thinking'
+            };
+            document.getElementById('s2-question-badge').textContent = badgeMap[level];
+
+            let questionText = 'Question not yet added in LO sheet for this level.';
+            if (loItem) {
+                if (level === 'basic' && loItem.Basic_Question) questionText = loItem.Basic_Question;
+                if (level === 'medium' && loItem.Medium_Question) questionText = loItem.Medium_Question;
+                if (level === 'hots' && loItem.HOTS_Question) questionText = loItem.HOTS_Question;
+            }
+
+            document.getElementById('s2-question-text').textContent = questionText;
+        }
+
+        function speakQuestion() {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const text = document.getElementById('s2-question-text').textContent;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =========================================================================
+        // INTERACTIVE WHITEBOARD CANVAS & TYPING WORKSPACE
+        // =========================================================================
+        function initCanvas() {
+            canvas = document.getElementById('math-canvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+
+            window.addEventListener('resize', resizeCanvas);
+
+            // Mouse Events
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDraw);
+            canvas.addEventListener('mouseleave', stopDraw);
+
+            // Touch Events
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                startDraw(touch);
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                draw(touch);
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', stopDraw);
+        }
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper || !canvas) return;
+            const rect = wrapper.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            // Save current image before resizing
+            const tempImage = canvas.toDataURL();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0);
+            img.src = tempImage;
+        }
+
+        function getCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDraw(e) {
+            isDrawing = true;
+            // Save snapshot for Undo
+            strokeHistory.push(canvas.toDataURL());
+            if (strokeHistory.length > 20) strokeHistory.shift();
+
+            const { x, y } = getCoords(e);
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const { x, y } = getCoords(e);
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (isEraser) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = 22;
+            } else {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = penColor;
+                ctx.lineWidth = penWidth;
+            }
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+
+        function stopDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        function setPenColor(color, btnEl) {
+            isEraser = false;
+            penColor = color;
+            document.getElementById('btn-eraser').classList.remove('bg-indigo-100', 'border-indigo-400', 'text-indigo-800');
+            document.querySelectorAll('.color-dot').forEach(dot => dot.classList.remove('ring-2', 'ring-offset-1', 'ring-indigo-500'));
+            if (btnEl) btnEl.classList.add('ring-2', 'ring-offset-1', 'ring-indigo-500');
+        }
+
+        function setEraser(btnEl) {
+            isEraser = !isEraser;
+            if (isEraser) {
+                btnEl.classList.add('bg-indigo-100', 'border-indigo-400', 'text-indigo-800');
+            } else {
+                btnEl.classList.remove('bg-indigo-100', 'border-indigo-400', 'text-indigo-800');
+            }
+        }
+
+        function toggleCanvasGrid() {
+            showGrid = !showGrid;
+            const wrapper = document.getElementById('canvas-wrapper');
+            const btn = document.getElementById('btn-grid');
+            if (showGrid) {
+                wrapper.classList.remove('plain-board');
+                wrapper.classList.add('graph-grid');
+                btn.className = 'px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-700 transition';
+            } else {
+                wrapper.classList.remove('graph-grid');
+                wrapper.classList.add('plain-board');
+                btn.className = 'px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition';
+            }
+        }
+
+        function undoCanvas() {
+            if (strokeHistory.length === 0) return;
+            const prevData = strokeHistory.pop();
+            const img = new Image();
+            img.onload = () => {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+            };
+            img.src = prevData;
+        }
+
+        function clearCanvas() {
+            if (!ctx || !canvas) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            strokeHistory = [];
+        }
+
+        function switchWorkMode(mode) {
+            workMode = mode;
+            const drawWs = document.getElementById('workspace-draw');
+            const typeWs = document.getElementById('workspace-type');
+            const drawToolbar = document.getElementById('draw-toolbar');
+            const btnDraw = document.getElementById('mode-draw-btn');
+            const btnType = document.getElementById('mode-type-btn');
+
+            if (mode === 'draw') {
+                drawWs.classList.remove('hidden');
+                drawWs.classList.add('flex');
+                typeWs.classList.add('hidden');
+                typeWs.classList.remove('flex');
+                drawToolbar.classList.remove('hidden');
+                btnDraw.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition flex items-center gap-1.5';
+                btnType.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+                setTimeout(resizeCanvas, 30);
+            } else {
+                typeWs.classList.remove('hidden');
+                typeWs.classList.add('flex');
+                drawWs.classList.add('hidden');
+                drawWs.classList.remove('flex');
+                drawToolbar.classList.add('hidden');
+                btnType.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition flex items-center gap-1.5';
+                btnDraw.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+            }
+        }
+
+        function insertMathSymbol(symbol) {
+            const area = document.getElementById('typed-steps-area');
+            const start = area.selectionStart;
+            const end = area.selectionEnd;
+            area.value = area.value.substring(0, start) + symbol + area.value.substring(end);
+            area.focus();
+            area.selectionStart = area.selectionEnd = start + symbol.length;
+        }
+
+        function celebrateSolution() {
+            const student = appData.comment[selectedStudentIndex];
+            const callName = student ? (student.Call_Name || student.Name) : 'Great job';
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.7 }
+                });
+            }
+            showToast(`Awesome work, ${callName}! Ready to view learning progress.`, 'success');
+        }
+
+        // =========================================================================
+        // SLIDE 3: PROGRESS REPORT (ATTITUDE, UT/REMEDIAL, SUGGESTION)
+        // =========================================================================
+        function populateSlide3(student) {
+            const fullName = String(student.Name || 'Student');
+            const grade = String(student.Grade || '-');
+            document.getElementById('s3-avatar').textContent = getInitials(fullName);
+            document.getElementById('s3-student-name').textContent = fullName;
+            document.getElementById('s3-grade-badge').textContent = `Grade ${grade}`;
+            document.getElementById('s3-master-topic').textContent = student.Master_Topic || '-';
+            document.getElementById('s3-unmaster-topic').textContent = student.Unmaster_Topic || '-';
+
+            // 1. Render Sikap Belajar (Attitude)
+            const attitudes = [
+                {
+                    label: 'Listen to Instructions',
+                    sublabel: 'Mendengarkan & mengikuti arahan guru',
+                    value: student.Listen_Instructions || 'Good',
+                    icon: 'fa-ear-listen'
+                },
+                {
+                    label: 'Participate in Discussion',
+                    sublabel: 'Keaktifan bertanya & berdiskusi di kelas',
+                    value: student.Participate_Discussion || 'Good',
+                    icon: 'fa-comments'
+                },
+                {
+                    label: 'Completing Assignment',
+                    sublabel: 'Ketepatan & kelengkapan mengerjakan tugas',
+                    value: student.Completing_Assignment || 'Good',
+                    icon: 'fa-list-check'
+                }
+            ];
+
+            const attitudeContainer = document.getElementById('attitude-cards-container');
+            attitudeContainer.innerHTML = attitudes.map(item => {
+                const badgeStyle = getAttitudeBadgeStyle(item.value);
+                return `
+          <div class="p-3.5 rounded-2xl border border-slate-200/90 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid ${item.icon}"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">${escapeHtml(item.label)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(item.sublabel)}</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badgeStyle} shrink-0">
+              ${escapeHtml(String(item.value))}
+            </span>
+          </div>
+        `;
+            }).join('');
+
+            // 2. Render Unit Test 1 & Unit Test 2 + Remedial
+            const utList = [
+                {
+                    title: 'Unit Test 1 (UT 1)',
+                    score: student.UT_1,
+                    remedial: student.Remedial_UT_1
+                },
+                {
+                    title: 'Unit Test 2 (UT 2)',
+                    score: student.UT_2,
+                    remedial: student.Remedial_UT_2
+                }
+            ];
+
+            const utContainer = document.getElementById('ut-scores-container');
+            utContainer.innerHTML = utList.map(ut => {
+                const rawScore = parseScore(ut.score);
+                const remScore = parseScore(ut.remedial);
+                const hasRemedial = remScore !== null;
+                const effectiveScore = hasRemedial ? Math.max(rawScore || 0, remScore) : rawScore;
+                const isPassing = effectiveScore !== null && effectiveScore >= 75;
+
+                return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-extrabold text-slate-800">${ut.title}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${effectiveScore === null
+                        ? 'bg-slate-200 text-slate-600'
+                        : isPassing
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                    }">
+                ${effectiveScore === null ? 'Pending' : isPassing ? 'Achieved' : 'Needs Review'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+                <span class="text-[11px] font-semibold text-slate-400 block">Initial Score</span>
+                <span class="text-2xl font-extrabold font-mono ${rawScore !== null && rawScore < 75 ? 'text-amber-600' : 'text-slate-900'}">
+                  ${ut.score !== '' && ut.score !== undefined ? escapeHtml(String(ut.score)) : '-'}
+                </span>
+              </div>
+
+              <div class="bg-white p-3 rounded-xl border ${hasRemedial ? 'border-indigo-300 bg-indigo-50/40' : 'border-slate-200/80'}">
+                <span class="text-[11px] font-semibold text-slate-400 block">Remedial</span>
+                <span class="text-2xl font-extrabold font-mono ${hasRemedial ? 'text-indigo-700' : 'text-slate-400'}">
+                  ${ut.remedial !== '' && ut.remedial !== undefined ? escapeHtml(String(ut.remedial)) : '-'}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+            }).join('');
+
+            // 3. Render Additional Scores (SE, S, IS, IP)
+            const extraMetrics = [
+                { code: 'SE', label: 'Semester Exam', val: student.SE },
+                { code: 'S', label: 'Summative (S)', val: student.S },
+                { code: 'IS', label: 'In-Class (IS)', val: student.IS },
+                { code: 'IP', label: 'Project (IP)', val: student.IP }
+            ];
+
+            const otherContainer = document.getElementById('other-scores-container');
+            otherContainer.innerHTML = extraMetrics.map(m => {
+                const hasVal = m.val !== '' && m.val !== null && m.val !== undefined && String(m.val).trim() !== '-';
+                return `
+          <div class="bg-white p-3 rounded-xl border border-slate-200/90 text-center">
+            <span class="text-[11px] font-extrabold text-indigo-600 block">${m.code}</span>
+            <span class="text-[10px] text-slate-400 block truncate mb-1">${m.label}</span>
+            <span class="text-xl font-extrabold font-mono ${hasVal ? 'text-slate-900' : 'text-slate-300'}">
+              ${hasVal ? escapeHtml(String(m.val)) : '-'}
+            </span>
+          </div>
+        `;
+            }).join('');
+
+            // 4. Render Teacher Suggestion (Final_Suggestion -> Reference_Suggestion -> Generated fallback)
+            let narrative = String(student.Final_Suggestion || '').trim();
+            if (!narrative) {
+                narrative = String(student.Reference_Suggestion || '').trim();
+            }
+            if (!narrative) {
+                const unmasterLo = findLoByChapter(student.Unmaster_Topic);
+                const sugg = unmasterLo ? unmasterLo.Suggestion : 'continue practicing daily problem sets.';
+                narrative = `${student.Call_Name || student.Name} shows strong understanding in ${student.Master_Topic || 'core topics'}, and is encouraged to ${sugg}`;
+            }
+            document.getElementById('s3-final-suggestion').textContent = narrative;
+        }
+
+        function finishConference() {
+            // Reset student scratchpad for the next conference
+            clearCanvas();
+            document.getElementById('typed-steps-area').value = '';
+            document.getElementById('student-final-answer').value = '';
+            goToSlide(1);
+        }
+
+        // =========================================================================
+        // UTILITY HELPERS
+        // =========================================================================
+        function getInitials(name) {
+            return String(name || 'ST')
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part[0] ? part[0].toUpperCase() : '')
+                .join('') || 'ST';
+        }
+
+        function parseScore(val) {
+            if (val === '' || val === null || val === undefined || val === '-') return null;
+            const num = Number(val);
+            return Number.isFinite(num) ? num : null;
+        }
+
+        function getAttitudeBadgeStyle(val) {
+            const v = String(val || '').toLowerCase();
+            if (v.includes('always') || v.includes('excellent') || v.includes('sangat') || v.includes('4') || v.includes('a')) {
+                return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            }
+            if (v.includes('often') || v.includes('good') || v.includes('baik') || v.includes('3') || v.includes('b')) {
+                return 'bg-sky-50 text-sky-700 border-sky-200';
+            }
+            if (v.includes('sometimes') || v.includes('fair') || v.includes('cukup') || v.includes('2') || v.includes('c')) {
+                return 'bg-amber-50 text-amber-700 border-amber-200';
+            }
+            return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function toggleModal(id, show) {
+            const modal = document.getElementById(id);
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => { });
+            } else {
+                document.exitFullscreen().catch(() => { });
+            }
+        }
+
+        let toastTimeout;
+        function showToast(msg, type = 'success') {
+            const banner = document.getElementById('toast-banner');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-message');
+
+            text.textContent = msg;
+            icon.className = type === 'success'
+                ? 'fa-solid fa-circle-check text-emerald-400 text-base'
+                : 'fa-solid fa-triangle-exclamation text-amber-400 text-base';
+
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3500);
+        }
+    </script>
+</body>
+
+</html>
