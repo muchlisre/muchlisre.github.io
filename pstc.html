@@ -23,144 +23,6 @@
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-    <!-- PHONE REMOTE PAIRING MODAL (HOST) -->
-    <div id="remote-modal"
-        class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                        <i class="fa-solid fa-mobile-screen-button"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-extrabold text-slate-900">Phone Remote Control</h3>
-                        <p class="text-xs text-slate-500">Scan QR code from your phone to control Slide 2</p>
-                    </div>
-                </div>
-                <button onclick="toggleModal('remote-modal', false)"
-                    class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col items-center text-center">
-                <div id="remote-qr-container"
-                    class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm mb-3 min-h-[184px] min-w-[184px] flex items-center justify-center">
-                    <span class="text-xs text-slate-400">Generating QR...</span>
-                </div>
-
-                <div class="flex items-center gap-2 mb-2">
-                    <span id="remote-modal-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="remote-modal-status" class="text-xs font-bold text-slate-700">Waiting for phone connection...</span>
-                </div>
-
-                <p class="text-[11px] text-slate-500 mb-3">
-                    Room ID: <strong id="remote-room-code" class="font-mono text-indigo-700">-</strong>
-                </p>
-
-                <div class="w-full flex items-center gap-2">
-                    <input type="text" id="remote-share-url" readonly
-                        class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-[11px] font-mono text-slate-600 focus:outline-none">
-                    <button onclick="copyRemoteUrl()"
-                        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
-                        <i class="fa-solid fa-copy mr-1"></i> Copy
-                    </button>
-                </div>
-            </div>
-
-            <div class="mt-4 flex justify-end">
-                <button onclick="toggleModal('remote-modal', false)"
-                    class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">
-                    Close
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- DEDICATED MOBILE REMOTE VIEW (Shown when opened via ?remote=ROOMID) -->
-    <div id="phone-remote-view" class="hidden min-h-screen bg-slate-50 flex flex-col">
-        <div class="bg-white border-b-2 border-[#1e3a7b]/15 px-4 py-3 flex items-center justify-between shadow-sm">
-            <div class="flex items-center gap-2.5">
-                <img src="assets/icm-cambridge-logo.png" alt="ICM Logo" class="h-7 w-auto object-contain">
-            </div>
-            <div id="phone-conn-pill"
-                class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
-                <span id="phone-conn-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                <span id="phone-conn-text">Connecting...</span>
-            </div>
-        </div>
-
-        <div class="flex-1 max-w-md w-full mx-auto p-4 flex flex-col justify-between gap-4">
-            <!-- Active Student Info & Selector -->
-            <div class="bg-gradient-to-br from-indigo-900 to-indigo-800 text-white rounded-3xl p-4 shadow-lg border-b-4 border-[#8da71e] space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#b6cf3b]">
-                        Teacher Remote Control
-                    </span>
-                    <span id="phone-active-slide"
-                        class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold">
-                        Slide 1
-                    </span>
-                </div>
-                <p id="phone-active-student" class="text-lg font-extrabold truncate">
-                    Waiting for host...
-                </p>
-                <div class="flex items-center gap-1.5 pt-1">
-                    <button onclick="stepRemoteStudent(-1)" title="Previous Student"
-                        class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white shrink-0">
-                        <i class="fa-solid fa-chevron-left text-xs"></i>
-                    </button>
-                    <select id="phone-student-select" onchange="sendRemoteSelectStudent(this.value)"
-                        class="flex-1 h-9 px-2.5 rounded-xl bg-white/15 border border-white/20 text-white text-xs font-bold focus:outline-none focus:bg-indigo-950">
-                        <option value="">Loading students...</option>
-                    </select>
-                    <button onclick="stepRemoteStudent(1)" title="Next Student"
-                        class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white shrink-0">
-                        <i class="fa-solid fa-chevron-right text-xs"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Primary Slide 2 Feedback Buttons -->
-            <div class="flex-1 flex flex-col justify-center gap-3.5">
-                <button onclick="sendRemoteCmd('celebrate')"
-                    class="w-full py-6 px-6 rounded-3xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.97] text-white font-extrabold text-xl shadow-lg shadow-emerald-200 transition flex items-center justify-center gap-3">
-                    <i class="fa-solid fa-circle-check text-2xl"></i>
-                    <span>Great Job! Complete</span>
-                </button>
-
-                <button onclick="sendRemoteCmd('encourage')"
-                    class="w-full py-6 px-6 rounded-3xl bg-sky-50 hover:bg-sky-100 active:scale-[0.97] text-sky-800 border-2 border-sky-300 font-extrabold text-xl shadow-sm transition flex items-center justify-center gap-3">
-                    <i class="fa-solid fa-circle-info text-2xl text-sky-600"></i>
-                    <span>Keep Going</span>
-                </button>
-            </div>
-
-            <!-- Quick Slide & Whiteboard Controls -->
-            <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Quick Navigation</p>
-                <div class="grid grid-cols-3 gap-2">
-                    <button onclick="sendRemoteCmd('slide1')"
-                        class="py-2.5 rounded-xl bg-slate-100 active:bg-indigo-100 text-slate-800 font-bold text-xs">
-                        1. Students
-                    </button>
-                    <button onclick="sendRemoteCmd('slide2')"
-                        class="py-2.5 rounded-xl bg-slate-100 active:bg-indigo-100 text-slate-800 font-bold text-xs">
-                        2. Challenge
-                    </button>
-                    <button onclick="sendRemoteCmd('slide3')"
-                        class="py-2.5 rounded-xl bg-slate-100 active:bg-indigo-100 text-slate-800 font-bold text-xs">
-                        3. Progress
-                    </button>
-                </div>
-                <button onclick="sendRemoteCmd('clear')"
-                    class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 active:bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-eraser"></i> Clear Whiteboard
-                </button>
-            </div>
-        </div>
-    </div>
-
     <script>
         tailwind.config = {
             theme: {
@@ -318,40 +180,26 @@
                 </button>
             </nav>
 
-            <!-- Right Controls: Selected Student, Live Sync, Fullscreen -->
-            <div class="flex items-center gap-2">
+            <!-- Right Controls: Selected Student, Controls Modal, Fullscreen -->
+            <div class="flex items-center gap-2 shrink-0">
                 <!-- Active Student Badge -->
                 <div id="header-student-badge" onclick="goToSlide(1)"
-                    class="cursor-pointer hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold hover:bg-indigo-100 transition">
-                    <i class="fa-solid fa-user-graduate text-indigo-600"></i>
-                    <span id="header-student-name">Select Student</span>
+                    class="cursor-pointer hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold hover:bg-indigo-100 transition whitespace-nowrap max-w-[180px]">
+                    <i class="fa-solid fa-user-graduate text-indigo-600 shrink-0"></i>
+                    <span id="header-student-name" class="truncate">Select Student</span>
                 </div>
 
-                <!-- Sync Status Pill -->
-                <button onclick="fetchLiveData(true)" id="sync-status-btn" title="Click to Sync Now"
-                    class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100">
-                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="sync-text" class="hidden sm:inline">Live Sync</span>
-                    <i id="sync-icon" class="fa-solid fa-rotate text-xs"></i>
-                </button>
-
-                <!-- Phone Remote Button -->
-                <button onclick="openRemoteModal()" id="btn-remote-modal" title="Pair Phone Remote Control"
-                    class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-xs font-semibold transition">
-                    <span id="remote-status-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-                    <i class="fa-solid fa-mobile-screen-button"></i>
-                    <span class="hidden md:inline">Remote</span>
-                </button>
-
-                <!-- Webhook / API Settings Button -->
-                <button onclick="toggleModal('settings-modal', true)" title="Data Source & Webhook Settings"
-                    class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition">
-                    <i class="fa-solid fa-gear"></i>
+                <!-- Unified Conference Controls (Remote + Live Sync + Settings) -->
+                <button onclick="openControlsModal('remote')" id="btn-controls-modal" title="Remote Control, Live Sync & Settings"
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-indigo-600 hover:bg-slate-50 text-xs font-semibold transition whitespace-nowrap">
+                    <span id="remote-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="hidden sm:inline">Controls</span>
                 </button>
 
                 <!-- Fullscreen Toggle -->
                 <button onclick="toggleFullScreen()" title="Toggle Fullscreen"
-                    class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition">
+                    class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition shrink-0">
                     <i class="fa-solid fa-expand"></i>
                 </button>
             </div>
@@ -943,27 +791,85 @@
 
     </main>
 
-    <!-- DATA SOURCE & WEBHOOK MODAL -->
-    <div id="settings-modal"
+    <!-- UNIFIED CONFERENCE CONTROLS MODAL (REMOTE + LIVE SYNC + SETTINGS) -->
+    <div id="controls-modal"
         class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-5">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-4">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                        <i class="fa-solid fa-database"></i>
+                        <i class="fa-solid fa-sliders"></i>
                     </div>
-                    <h3 class="text-lg font-extrabold text-slate-900">Live Spreadsheet & Webhook Connection</h3>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Conference Controls</h3>
+                        <p class="text-xs text-slate-500">Phone Remote, Live Sync &amp; Data Source</p>
+                    </div>
                 </div>
-                <button onclick="toggleModal('settings-modal', false)"
+                <button onclick="toggleModal('controls-modal', false)"
                     class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="space-y-4">
+            <!-- Modal Tabs -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl mb-4">
+                <button onclick="switchControlsTab('remote')" id="tab-btn-remote"
+                    class="py-2 px-3 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span>Phone Remote</span>
+                </button>
+                <button onclick="switchControlsTab('sync')" id="tab-btn-sync"
+                    class="py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Live Sync &amp; Data</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: PHONE REMOTE -->
+            <div id="tab-panel-remote" class="space-y-4">
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col items-center text-center">
+                    <div id="remote-qr-container"
+                        class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm mb-3 min-h-[184px] min-w-[184px] flex items-center justify-center">
+                        <span class="text-xs text-slate-400">Generating QR...</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span id="remote-modal-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="remote-modal-status" class="text-xs font-bold text-slate-700">Waiting for phone connection...</span>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500 mb-3">
+                        Room ID: <strong id="remote-room-code" class="font-mono text-indigo-700">-</strong>
+                    </p>
+
+                    <div class="w-full flex items-center gap-2">
+                        <input type="text" id="remote-share-url" readonly
+                            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-[11px] font-mono text-slate-600 focus:outline-none">
+                        <button onclick="copyRemoteUrl()"
+                            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+                            <i class="fa-solid fa-copy mr-1"></i> Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LIVE SYNC & DATA SOURCE -->
+            <div id="tab-panel-sync" class="hidden space-y-4">
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Spreadsheet Sync Status</p>
+                        <p class="text-xs text-slate-500">Pull latest data from Google Sheets</p>
+                    </div>
+                    <button onclick="fetchLiveData(true)" id="sync-status-btn" title="Click to Sync Now"
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 shrink-0">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="sync-text">Live Sync</span>
+                        <i id="sync-icon" class="fa-solid fa-rotate text-xs"></i>
+                    </button>
+                </div>
+
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1.5">Google Apps Script Web
-                        App URL</label>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1.5">Google Apps Script Web App URL</label>
                     <input type="text" id="api-url-input"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
@@ -984,72 +890,20 @@
 
                 <div
                     class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700 space-y-1">
-                    <p class="font-bold text-indigo-900"><i class="fa-solid fa-circle-info mr-1"></i> Connection Status:
-                    </p>
+                    <p class="font-bold text-indigo-900"><i class="fa-solid fa-circle-info mr-1"></i> Connection Status:</p>
                     <p id="modal-status-detail">Connected to Google Apps Script endpoint.</p>
                 </div>
-            </div>
 
-            <div class="mt-6 flex items-center justify-end gap-2.5">
-                <button onclick="toggleModal('settings-modal', false)"
-                    class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">
-                    Close
-                </button>
-                <button onclick="saveApiSettings()"
-                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow">
-                    Save & Sync Now
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- PHONE REMOTE PAIRING MODAL (HOST) -->
-    <div id="remote-modal"
-        class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                        <i class="fa-solid fa-mobile-screen-button"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-extrabold text-slate-900">Phone Remote Control</h3>
-                        <p class="text-xs text-slate-500">Scan QR code from your phone to control Slide 2</p>
-                    </div>
-                </div>
-                <button onclick="toggleModal('remote-modal', false)"
-                    class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col items-center text-center">
-                <div id="remote-qr-container"
-                    class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm mb-3 min-h-[184px] min-w-[184px] flex items-center justify-center">
-                    <span class="text-xs text-slate-400">Generating QR...</span>
-                </div>
-
-                <div class="flex items-center gap-2 mb-2">
-                    <span id="remote-modal-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="remote-modal-status" class="text-xs font-bold text-slate-700">Waiting for phone connection...</span>
-                </div>
-
-                <p class="text-[11px] text-slate-500 mb-3">
-                    Room ID: <strong id="remote-room-code" class="font-mono text-indigo-700">-</strong>
-                </p>
-
-                <div class="w-full flex items-center gap-2">
-                    <input type="text" id="remote-share-url" readonly
-                        class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-[11px] font-mono text-slate-600 focus:outline-none">
-                    <button onclick="copyRemoteUrl()"
-                        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
-                        <i class="fa-solid fa-copy mr-1"></i> Copy
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button onclick="saveApiSettings()"
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow">
+                        Save &amp; Sync Now
                     </button>
                 </div>
             </div>
 
-            <div class="mt-4 flex justify-end">
-                <button onclick="toggleModal('remote-modal', false)"
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                <button onclick="toggleModal('controls-modal', false)"
                     class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50">
                     Close
                 </button>
@@ -1425,7 +1279,7 @@
                 apiUrl = val;
                 localStorage.setItem('pstc_api_url', apiUrl);
             }
-            toggleModal('settings-modal', false);
+            toggleModal('controls-modal', false);
             fetchLiveData(true);
         }
 
@@ -2312,7 +2166,7 @@
             });
         }
 
-        function openRemoteModal() {
+        function openControlsModal(tab = 'remote') {
             if (!hostRoomId) hostRoomId = getOrCreateRoomId();
             const remoteUrl = `${window.location.origin}${window.location.pathname}?remote=${encodeURIComponent(hostRoomId)}`;
             document.getElementById('remote-room-code').textContent = hostRoomId;
@@ -2333,7 +2187,31 @@
                 qrEl.innerHTML = '<span class="text-xs text-slate-500">QR library unavailable. Copy the link below.</span>';
             }
 
-            toggleModal('remote-modal', true);
+            switchControlsTab(tab);
+            toggleModal('controls-modal', true);
+        }
+
+        function switchControlsTab(tab) {
+            const pRemote = document.getElementById('tab-panel-remote');
+            const pSync = document.getElementById('tab-panel-sync');
+            const bRemote = document.getElementById('tab-btn-remote');
+            const bSync = document.getElementById('tab-btn-sync');
+
+            if (tab === 'sync') {
+                pRemote.classList.add('hidden');
+                pSync.classList.remove('hidden');
+                bSync.className = 'py-2 px-3 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold transition flex items-center justify-center gap-2';
+                bRemote.className = 'py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-bold transition flex items-center justify-center gap-2';
+            } else {
+                pSync.classList.add('hidden');
+                pRemote.classList.remove('hidden');
+                bRemote.className = 'py-2 px-3 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-extrabold transition flex items-center justify-center gap-2';
+                bSync.className = 'py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-bold transition flex items-center justify-center gap-2';
+            }
+        }
+
+        function openRemoteModal() {
+            openControlsModal('remote');
         }
 
         function copyRemoteUrl() {
